@@ -27,6 +27,10 @@ I also wanted to understand how a system like this actually works from the insid
 - React + TypeScript (front end)
 - Dataset: Best Books (10k) Multi-Genre Data (Kaggle / Goodreads)
 
+## API
+- FastAPI version - 0.165.0
+- Uvicorn -0.55.0
+
 ## How to run it
 
 *Coming soon.*
