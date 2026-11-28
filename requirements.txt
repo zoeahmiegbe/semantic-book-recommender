@@ -1,0 +1,8 @@
+# Data pipeline and recommender (versions from the project .venv, Python 3.14)
+pandas==3.1.1
+numpy==2.5.5
+sentence-transformers==6.3.0   # pulls in torch and transformers
+langdetect==1.0.9
+
+# Notebooks
+ipykernel==7.4.0
