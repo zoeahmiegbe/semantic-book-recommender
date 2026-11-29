@@ -37,21 +37,17 @@ React front end (Vercel)  ──►  FastAPI + MPNet (Modal, serverless)  ──
 
 ## How I made decisions
 
-**I tested ideas before building on them.** Every approach went into a notebook and got scored against a test set of 14 queries with books I'd expect to see, before any of it reached the API.
-
 **My aspects idea.** I thought ranking would improve if I split a query into its parts and scored books on each part. I built it and tested it, and it didn't beat ranking on the whole query, so I left it out of ranking. The idea turned out to be useful somewhere else: the aspects now power the "why this book" cards.
 
 **No LLM for the explanations.** Every reason on a card comes from the book's own description and genre tags, so it can't invent anything. It also means no API key and no cost per search.
 
-**Benchmarking models.** I compared three embedding models on the same test set and switched to the one that scored best:
+**Benchmarking models.** I compared three embedding models on a test set of 14 queries with books I'd expect to see, and switched to the one that scored best:
 
 | Model | hit@10 | recall@10 |
 |---|---|---|
 | all-mpnet-base-v2 (used) | 0.64 | 0.51 |
 | bge-small-en-v1.5 | 0.57 | 0.44 |
 | all-MiniLM-L6-v2 | 0.50 | 0.40 |
-
-**Cleaning the data.** The GoodReads dataset started at 16,225 books. I dropped missing and very short descriptions, seller listings posing as descriptions, and non-English books, then removed duplicate editions by keeping the one with the longest description. That left 14,461 books.
 
 ## Tech stack
 
@@ -100,6 +96,8 @@ Then open http://localhost:5173.
 ## What I learned
 
 Data cleaning has so much to do with how a model predicts, especially for semantic search. The model can only match the meaning that's in the text, so duplicate editions and seller listings ("used book in good condition...") kept getting in the way of real matches until I cleaned them out.
+
+The GoodReads dataset started at 16,225 books. I dropped missing and very short descriptions, seller listings posing as descriptions, and non-English books, then removed duplicate editions by keeping the one with the longest description. That left 14,461 books.
 
 ## What's next
 
