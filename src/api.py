@@ -13,7 +13,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="NextRead", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],   # where the React dev server will run (Vite's default port)
+    allow_origins=["http://localhost:5173"],   # the React dev server (Vite's default port)
+    allow_origin_regex=r"https://.*\.vercel\.app",  # the deployed front end on Vercel
     allow_methods=["GET"],
 )
 

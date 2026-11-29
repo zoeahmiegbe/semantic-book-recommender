@@ -1,7 +1,8 @@
 // Calls the NextRead FastAPI backend.
 import type { SearchResponse, FictionFilter, AudienceFilter } from "./types";
 
-const API_URL = "http://127.0.0.1:8000";
+// Locally this is your uvicorn server. On Vercel, VITE_API_URL points at the deployed API.
+const API_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
 
 export async function searchBooks(
   query: string,

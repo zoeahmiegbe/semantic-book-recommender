@@ -32,6 +32,7 @@ function App() {
   const [fiction, setFiction] = useState<FictionFilter>("fiction");
   const [audience, setAudience] = useState<AudienceFilter>("any");
   const [lastQuery, setLastQuery] = useState(""); // what the current pile was searched with
+  const [slow, setSlow] = useState(false); // true if a search takes long (the API is waking up)
 
   // Whenever the list changes, write it back to the browser
   useEffect(() => storeSaved(saved), [saved]);
@@ -49,6 +50,7 @@ function App() {
   async function runSearch(q: string, f: FictionFilter = fiction, a: AudienceFilter = audience) {
     setLoading(true);
     setError(null);
+    const slowTimer = setTimeout(() => setSlow(true), 4000);
     try {
       const data = await searchBooks(q, f, a);
       setBooks(data.results);
@@ -57,6 +59,8 @@ function App() {
     } catch {
       setError("Couldn't reach NextRead. Is the API running?");
     } finally {
+      clearTimeout(slowTimer);
+      setSlow(false);
       setLoading(false);
     }
   }
@@ -120,6 +124,12 @@ function App() {
         onFictionChange={changeFiction}
         onAudienceChange={changeAudience}
       />
+
+      {slow && (
+        <p role="status" style={{ margin: "14px auto 0", background: PAPER, color: INK, padding: "6px 14px", borderRadius: 8, fontStyle: "italic" }}>
+          Waking up the library… the first search can take about 30 seconds.
+        </p>
+      )}
 
       {error && (
         <p role="alert" style={{ margin: "14px auto 0", background: PAPER, color: "#8a3a30", padding: "6px 14px", borderRadius: 8 }}>
