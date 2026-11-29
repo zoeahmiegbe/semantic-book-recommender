@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import type { Book } from "./types";
 import { PALETTE } from "./spineColor";
-import { Spine } from "./Spine";
+import { Spine, LeatherFilter } from "./Spine";
 
 interface BookPileProps {
   books: Book[];
@@ -44,6 +44,7 @@ export function BookPile({ books, onSelect }: BookPileProps) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 40 }}>
+      <LeatherFilter />
       <div style={{ display: "flex", flexDirection: "column-reverse", alignItems: "center", gap: 3 }}>
         {bottomToTop.map((book, i) => {
           const tilt = ((book.book_id % 7) - 3) * 0.6; // final tilt, -1.8° to +1.8°

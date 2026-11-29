@@ -1,7 +1,7 @@
 // Stable spine color per book: the same book_id always picks the same palette entry.
 // Dark spines use Pale Oak text; the two light accents use dark brown.
 const PALE_OAK = "#d9cab3";
-const DARK_INK = "#24160b";
+export const DARK_INK = "#24160b";
 
 export const PALETTE = [
   { name: "Night Bordeaux", bg: "#5e0b15", ink: PALE_OAK },

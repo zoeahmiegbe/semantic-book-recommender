@@ -1,7 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { searchBooks } from "./api";
 import type { Book } from "./types";
 import { BookPile } from "./BookPile";
+import { BookCard } from "./BookCard";
+import { ReadingList } from "./ReadingList";
+import { loadSaved, storeSaved, type SavedBook } from "./savedBooks";
 
 function App() {
   const [query, setQuery] = useState("");
@@ -9,6 +12,22 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchCount, setSearchCount] = useState(0); // a new key replays the drop animation
+  const [selected, setSelected] = useState<Book | null>(null); // the book whose card is open
+  const [saved, setSaved] = useState<SavedBook[]>(loadSaved); // "Want to read", loaded once from the browser
+  const [showList, setShowList] = useState(false);
+
+  // Whenever the list changes, write it back to the browser
+  useEffect(() => storeSaved(saved), [saved]);
+
+  const isSaved = (book: Book) => saved.some((b) => b.book_id === book.book_id);
+
+  function toggleSave(book: Book) {
+    setSaved((list) =>
+      list.some((b) => b.book_id === book.book_id)
+        ? list.filter((b) => b.book_id !== book.book_id)
+        : [...list, { book_id: book.book_id, title: book.title, author: book.author, cover: book.cover }],
+    );
+  }
 
   async function handleSearch(e: FormEvent) {
     e.preventDefault();
@@ -27,7 +46,12 @@ function App() {
   }
   return (
     <main style={{ padding: 32, fontFamily: "sans-serif" }}>
-      <h1>NextRead</h1>
+      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <h1>NextRead</h1>
+        <button onClick={() => setShowList(!showList)} aria-expanded={showList}>
+          Want to read · {saved.length}
+        </button>
+      </header>
       <form onSubmit={handleSearch}>
         <input
           value={query}
@@ -41,7 +65,24 @@ function App() {
       {loading && <p>Searching…</p>}
       {error && <p style={{ color: "crimson" }}>{error}</p>}
 
-      <BookPile key={searchCount} books={books} onSelect={(book) => console.log(book.title)} />
+      <BookPile key={searchCount} books={books} onSelect={setSelected} />
+
+      {showList && (
+        <ReadingList
+          books={saved}
+          onRemove={(id) => setSaved((list) => list.filter((b) => b.book_id !== id))}
+          onClose={() => setShowList(false)}
+        />
+      )}
+
+      {selected && (
+        <BookCard
+          book={selected}
+          isSaved={isSaved(selected)}
+          onToggleSave={() => toggleSave(selected)}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </main>
   );
 }
