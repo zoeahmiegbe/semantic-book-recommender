@@ -5,7 +5,7 @@
 **Live demo:** https://semantic-book-recommender-tau.vercel.app/
 (The first search can take about 30 seconds while the server wakes up.)
 
-<!-- Demo GIF goes here: ![NextRead demo](docs/demo.gif) -->
+![NextRead demo: searching "a female spy story set in France", books dropping onto the shelf, opening a card, and saving to Want to read](docs/demo.gif)
 
 ## Why I built it
 
