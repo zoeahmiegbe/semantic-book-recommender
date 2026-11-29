@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import type { ReactNode } from "react";
 import type { Book } from "./types";
 import { PALETTE } from "./spineColor";
 import { Spine, LeatherFilter } from "./Spine";
@@ -6,6 +7,7 @@ import { Spine, LeatherFilter } from "./Spine";
 interface BookPileProps {
   books: Book[];
   onSelect: (book: Book) => void;
+  placeholder?: ReactNode; // shown on the shelf before the first search
 }
 
 // Timing for the drop. Each book falls for FALL seconds and touches down LAND_AT of the way in;
@@ -29,22 +31,23 @@ function impactDips(i: number, n: number) {
 }
 
 // Books stacked in a slightly messy pile. The best match is drawn last so it sits on top.
-export function BookPile({ books, onSelect }: BookPileProps) {
+export function BookPile({ books, onSelect, placeholder }: BookPileProps) {
   const bottomToTop = [...books].reverse();
   const n = bottomToTop.length;
 
   // Stable colors: start from book_id, but step to the next color if it matches the book below
-  let prev = -1;
-  const colors = bottomToTop.map((book) => {
+  const colorIdx: number[] = [];
+  for (const book of bottomToTop) {
     let i = book.book_id % PALETTE.length;
-    if (i === prev) i = (i + 1) % PALETTE.length;
-    prev = i;
-    return PALETTE[i];
-  });
+    if (i === colorIdx[colorIdx.length - 1]) i = (i + 1) % PALETTE.length;
+    colorIdx.push(i);
+  }
+  const colors = colorIdx.map((i) => PALETTE[i]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: 40 }}>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
       <LeatherFilter />
+      {n === 0 && placeholder}
       <div style={{ display: "flex", flexDirection: "column-reverse", alignItems: "center", gap: 3 }}>
         {bottomToTop.map((book, i) => {
           const tilt = ((book.book_id % 7) - 3) * 0.6; // final tilt, -1.8° to +1.8°
@@ -90,10 +93,12 @@ export function BookPile({ books, onSelect }: BookPileProps) {
           }}
         />
         <div style={{
-          position: "relative", height: 26, borderRadius: "6px 6px 0 0", background: "#a9794a",
+          position: "relative", height: 26, borderRadius: "6px 6px 0 0",
+          // walnut texture with a slight top-lit gradient over it
+          background: "linear-gradient(rgba(255,235,205,0.10), rgba(0,0,0,0.12)), url('/walnut.webp') center / 420px",
           boxShadow: "inset 0 2px 0 rgba(255,255,255,0.18), 0 14px 24px rgba(50,28,8,0.35)",
         }} />
-        <div style={{ height: 12, background: "#8a5d33" }} />
+        <div style={{ height: 12, background: "linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.38)), url('/walnut.webp') 0 0 / 420px" }} />
       </div>
     </div>
   );
